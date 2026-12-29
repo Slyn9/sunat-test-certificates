@@ -7,6 +7,7 @@ namespace Slyn9\SunatTestCertificates\Infrastructure;
 use DateTimeImmutable;
 use OpenSSLCertificate;
 use Slyn9\SunatTestCertificates\Contracts\CertificateInterface;
+use Slyn9\SunatTestCertificates\Exceptions\CertificateExportException;
 use Slyn9\SunatTestCertificates\Exceptions\CertificateValidationException;
 use Slyn9\SunatTestCertificates\ValueObjects\CertificateMetadata;
 
@@ -28,7 +29,9 @@ final class GeneratedCertificate implements CertificateInterface
         $publicKey = openssl_pkey_get_public($certificate);
         $details = $publicKey === false ? false : openssl_pkey_get_details($publicKey);
 
-        if (!is_array($parsed) || !is_array($details)) {
+        $fingerprint = openssl_x509_fingerprint($certificate, 'sha256');
+
+        if (!is_array($parsed) || !is_array($details) || $fingerprint === false) {
             throw new CertificateValidationException('No se pudo leer la información del certificado generado.');
         }
 
@@ -40,11 +43,26 @@ final class GeneratedCertificate implements CertificateInterface
             validUntil: (new DateTimeImmutable())->setTimestamp((int) ($parsed['validTo_time_t'] ?? 0)),
             publicKeyAlgorithm: (string) ($details['type'] ?? 'unknown'),
             publicKeyBits: (int) ($details['bits'] ?? 0),
-            fingerprint: openssl_x509_fingerprint($certificate, 'sha256'),
+            fingerprint: $fingerprint,
         );
     }
 
     public function pem(): string { return $this->pem; }
+
+    /**
+     * PEM with the private key unencrypted, for tools that cannot receive a password.
+     * Keep it in memory: do not write it to disk or to logs.
+     */
+    public function unencryptedPem(): string
+    {
+        $privateKey = openssl_pkey_get_private($this->pem, $this->password);
+        $privateKeyPem = '';
+        if ($privateKey === false || !openssl_pkey_export($privateKey, $privateKeyPem, null, OpenSslConfig::options())) {
+            throw new CertificateExportException('No se pudo descifrar la clave privada.');
+        }
+
+        return $privateKeyPem . $this->publicCertificatePem;
+    }
 
     public function publicCertificatePem(): string { return $this->publicCertificatePem; }
 
@@ -52,6 +70,7 @@ final class GeneratedCertificate implements CertificateInterface
 
     public function metadata(): CertificateMetadata { return $this->metadata; }
 
+    /** @param array<string, mixed> $name */
     private function formatName(array $name): string
     {
         return implode(', ', array_map(

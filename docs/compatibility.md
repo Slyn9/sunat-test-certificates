@@ -2,9 +2,9 @@
 
 | Componente | Requisito |
 |---|---|
-| Núcleo | PHP 8.1+ |
+| Núcleo | PHP 8.2+ |
 | Criptografía | Extensión `openssl` |
-| Greenter actual | Greenter compatible con PHP 8.1 y `greenter/xmldsig:^6.0` |
+| Greenter actual | Greenter compatible con PHP 8.2 y `greenter/xmldsig:^6.0` |
 | Laravel | Laravel no es obligatorio; se integra mediante el contenedor de la aplicación |
 | Sistemas operativos | Windows y Linux con OpenSSL correctamente configurado |
 

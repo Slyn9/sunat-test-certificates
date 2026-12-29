@@ -8,7 +8,7 @@ La estructura base, generación OpenSSL, exportación PEM/PFX/CER y validación 
 
 ## Requisitos
 
-- PHP 8.1 o superior
+- PHP 8.2 o superior
 - Extensión `openssl`
 
 ## Instalación durante desarrollo
@@ -32,6 +32,8 @@ $config = CertificateConfig::builder()
 
 La contraseña debe proporcionarse explícitamente; el paquete no tiene contraseñas predeterminadas.
 
+La vigencia se define con `validFrom()` y `validUntil()`, y se aplica con precisión de segundos. Si no se indican, el certificado vale desde el momento de su creación y durante un año.
+
 En Windows, PHP debe poder localizar un archivo `openssl.cnf`. Puede establecerse mediante la variable de entorno `OPENSSL_CONF`; el generador también busca el archivo estándar relativo a `PHP_BINARY`.
 
 ## Documentación
@@ -44,3 +46,7 @@ En Windows, PHP debe poder localizar un archivo `openssl.cnf`. Puede establecers
 ## Seguridad
 
 Los certificados generados son autofirmados y no son certificados oficiales reconocidos por SUNAT. Nunca deben usarse para producción. El repositorio ignora los formatos que pueden contener claves privadas.
+
+## Licencia
+
+Distribuido bajo la licencia [MIT](LICENSE).

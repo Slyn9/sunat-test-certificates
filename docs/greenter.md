@@ -26,10 +26,10 @@ $see = new See();
 Equivalentemente:
 
 ```php
-$see->setCertificate($certificate->pem());
+$see->setCertificate((new GreenterCertificateAdapter())->certificatePem($certificate));
 ```
 
-El PEM contiene la clave privada protegida y el certificado público. No se debe imprimir, registrar ni enviar a servicios externos.
+Greenter no permite indicar la contraseña de la clave privada. Por eso el adaptador entrega un PEM con la clave **sin cifrar**, que solo debe permanecer en memoria: no se debe guardar, imprimir, registrar ni enviar a servicios externos. `$certificate->pem()` y los archivos PEM exportados mantienen la clave cifrada, así que Greenter no puede firmar directamente con ellos.
 
 ## Firmar XML UBL 2.1
 
@@ -44,9 +44,10 @@ Para firmar XML existente directamente con `greenter/xmldsig`:
 
 ```php
 use Greenter\XMLSecLibs\Sunat\SignedXml;
+use Slyn9\SunatTestCertificates\Integration\GreenterCertificateAdapter;
 
 $signer = new SignedXml();
-$signer->setCertificate($certificate->pem());
+$signer->setCertificate((new GreenterCertificateAdapter())->certificatePem($certificate));
 $xmlSigned = $signer->signXml($xml);
 ```
 

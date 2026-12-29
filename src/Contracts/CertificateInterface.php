@@ -8,7 +8,7 @@ use Slyn9\SunatTestCertificates\ValueObjects\CertificateMetadata;
 
 interface CertificateInterface
 {
-    /** PEM containing the private key and certificate, suitable for Greenter. */
+    /** PEM containing the password-protected private key and the certificate. */
     public function pem(): string;
 
     /** Public certificate only, represented as PEM. */
